@@ -6,7 +6,10 @@ Sources (round-robin, retry via the circle):
   tsu         - Tbilisi State University DSpace (OAI-PMH).
   openscience - OpenScience.ge DSpace-CRIS (OAI-PMH).
   nplg        - National Parliamentary Library DSpace (OAI-PMH, 20 MB cap).
-  (iliauni and geostat excluded: Latin-transliterated text layers, 0 Georgian Unicode.)
+  gtu         - Georgian Technical University (univ_parser BFS; uploads/YYYY/MM).
+  iliauni     - Ilia State University web site (univ_parser BFS; uploads/other/).
+  gau         - Georgian Agricultural University (univ_parser BFS; storage/app/media/).
+  (iliauni EPrints OAI and geostat excluded: Latin-transliterated text layers, 0 Georgian Unicode.)
 
 Rules (owner): sequential requests with 4-8 s per-host delays (common.polite_get),
 no new packages, text-layer filter via verify_text_layer (Georgian chars),
@@ -29,6 +32,7 @@ from common import polite_get  # noqa: E402
 from dspace_source import SITES, download_pdf, find_pdf_in_page, record_landing_urls  # noqa: E402
 from oai import list_records  # noqa: E402
 import matsne_parser  # noqa: E402
+import univ_parser  # noqa: E402
 
 
 def verify_text_layer(pdf_path, min_chars=200, min_georgian_chars=50):
@@ -154,6 +158,12 @@ def dspace_candidates(site_key):
         return
 
 
+def univ_candidates(source_key):
+    """Wrap univ_parser.crawl into the driver's (source, pdf_url) contract."""
+    for url in univ_parser.crawl(source_key):
+        yield (source_key, url)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", type=int, default=500)
@@ -167,6 +177,9 @@ def main():
         "tsu": dspace_candidates("tsu"),
         "openscience": dspace_candidates("openscience"),
         "nplg": dspace_candidates("nplg"),
+        "gtu": univ_candidates("gtu"),
+        "iliauni": univ_candidates("iliauni"),
+        "gau": univ_candidates("gau"),
     }
     total_kept = sum(kept.values())
     print(f"start: target={args.target} already_kept={kept} total={total_kept}", flush=True)
