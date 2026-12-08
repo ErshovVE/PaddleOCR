@@ -1,0 +1,62 @@
+{
+ "site": "Tbilisi State University DSpace (dspace.tsu.ge)",
+ "oai_base": "https://dspace.tsu.ge/server/oai/request",
+ "records_enumerated": 15,
+ "pdfs_downloaded": 3,
+ "text_layer_verified": 3,
+ "samples": [
+  {
+   "pdf_url": "https://dspace.tsu.ge/bitstreams/1cccd798-af58-416c-b974-ba7697676e70/download",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\tsu\\download.pdf",
+   "bytes": 121477,
+   "title": "რძის პროდუქტების სახელდებისათვის",
+   "text_layer": {
+    "ok": true,
+    "total_chars": 9844,
+    "georgian_chars": 4773,
+    "sample": "მანანა ერქომაიშვილი თსუ არნოლდ ჩიქობავას სახელობის ენათმეცნიერების ინსტიტუტი, თბილისი erkomamano@yahoo.com საკვანძო სიტყვები: რძე, საკვები, პროდუქტები, რეგულაციები, სახელდება რძის პროდუქტების სახელდებისათვის პროდუქტების, განსაკუთრებით მსუბუქი მრეწველობის – საკვე- ბი პროდუქტების, სახელდებას დიდი მნიშ"
+   }
+  },
+  {
+   "pdf_url": "https://dspace.tsu.ge/bitstreams/ecbcd397-0669-48c5-86c6-e47a602e6583/download",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\tsu\\download_1.pdf",
+   "bytes": 109296,
+   "title": "კვლევის თემატიური მეთოდი და რემბოს პოეზია",
+   "text_layer": {
+    "ok": true,
+    "total_chars": 10483,
+    "georgian_chars": 3976,
+    "sample": "299 კვლევის თემატიური მეთოდი და რემბოს პოეზია THEMATIC METHOD OF RESEA RCH AND RIMBAUD’S P OETRY ნანა გუნცაძე Nana Guntsadze ივანე ჯავახიშვილის სახელობის თბილისის სახელმწიფო უნივერსიტეტი Ivane Javakhishvili Tbilisi State University ჰუმანიტარულ მეცნიერებათა ფაკულტეტი Faculty of Humanities საკვანძო სი"
+   }
+  },
+  {
+   "pdf_url": "https://dspace.tsu.ge/bitstreams/cb8e96bb-ce1b-4bbc-9c91-843acb5ddb08/download",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\tsu\\download_2.pdf",
+   "bytes": 156758,
+   "title": "Discussion aspects of conceptual framework for financial reporting",
+   "text_layer": {
+    "ok": true,
+    "total_chars": 21493,
+    "georgian_chars": 14862,
+    "sample": "445 ფინანსური ანგარიშგების კონცეპტუალური საფუძვლების სადისკუსიო ასპექტები იზოლდა ჭილაძე თსუ ასოცირებული პროფესორი, ეკონომიკის დოქტორი ნანა სრესელი თსუ ასოცირებული პროფესორი, ეკონომიკის დოქტორი წინამდებარე კვლევის მიზანია შეაფასოს ფინანსური ანგარიშგების კონცეპტუალურ საფუძვლებში 2018 წელს მომხდარი ცვლ"
+   }
+  }
+ ],
+ "errors": [],
+ "metadata_formats": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "used_prefix": "oai_dc"
+}

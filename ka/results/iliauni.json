@@ -1,0 +1,57 @@
+{
+ "site": "Ilia State University EPrints (eprints.iliauni.edu.ge)",
+ "oai_base": "http://eprints.iliauni.edu.ge/cgi/oai2",
+ "records_enumerated": 15,
+ "pdfs_downloaded": 3,
+ "text_layer_verified": 0,
+ "samples": [
+  {
+   "pdf_url": "http://eprints.iliauni.edu.ge/5/1/40-157-1-PB.pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\iliauni\\40-157-1-PB.pdf",
+   "bytes": 114917,
+   "title": "\"Political Theology\": a deconstruction of methodology.",
+   "text_layer": {
+    "ok": false,
+    "total_chars": 7414,
+    "georgian_chars": 0,
+    "sample": "76 Gigi Tevzadze “Political Theology” A Deconstruction of Methodology Carl Schmitt coupled these two words together, and in so doing initi- ated a discussion on political theology, the theology of politics, theological politics and the politics of theology. This discussion has not abated in almost a"
+   }
+  },
+  {
+   "pdf_url": "http://eprints.iliauni.edu.ge/23/1/1993%20Our%20time%20%28for%20web%20libr.%29.pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\iliauni\\1993_20Our_20time_20_28for_20web_20libr._29.pdf",
+   "bytes": 265627,
+   "title": "ჩვენი დრო, სფინქსი და ძენონი ისარი",
+   "text_layer": {
+    "ok": false,
+    "total_chars": 36915,
+    "georgian_chars": 0,
+    "sample": "1 gigi TevzaZe Cveni dro, sfinqsi da Zenonis isari (cnobierebis estetika) 1993 2 sarCevi: nawili I. Cveni dro .................................................................................................................... 3 I ....................................................................."
+   }
+  },
+  {
+   "pdf_url": "http://eprints.iliauni.edu.ge/24/1/1995%20Signs%20of%20Future%20%28for%20web%20libr.%29.pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\iliauni\\1995_20Signs_20of_20Future_20_28for_20web_20libr._29.pdf",
+   "bytes": 415525,
+   "title": "მომავლის ნიშნები",
+   "text_layer": {
+    "ok": false,
+    "total_chars": 33190,
+    "georgian_chars": 0,
+    "sample": "1 gigi TevzaZe momavlis niSnebi (yofierebis esTetika) 1995 2 sarCevi: yofierebis esTetikis aucilebeli winasityvaoba ..................................................... 3 Sesavali ......................................................................................................................."
+   }
+  }
+ ],
+ "errors": [
+  "download http://eprints.iliauni.edu.ge/19/1/123456.pdf: HTTP 401"
+ ],
+ "metadata_formats": [
+  "\n      ",
+  "\n      ",
+  "\n      ",
+  "\n      ",
+  "\n      ",
+  "\n      "
+ ],
+ "used_prefix": "oai_dc"
+}

@@ -1,0 +1,59 @@
+{
+ "site": "Iverieli / National Parliamentary Library of Georgia (dspace.nplg.gov.ge)",
+ "oai_base": "https://dspace.nplg.gov.ge/oai/request",
+ "records_enumerated": 15,
+ "pdfs_downloaded": 3,
+ "text_layer_verified": 1,
+ "samples": [
+  {
+   "pdf_url": "https://dspace.nplg.gov.ge:443/bitstream/1234/132408/1/Disertacia.pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\nplg\\Disertacia.pdf",
+   "bytes": 2620222,
+   "title": "პირდაპირი უცხოური ინვესტიციების როლი და მნიშვნელობა ქვეყნის ეკონომიკური ზრდისათვის (საქართველოს მაგალითზე)",
+   "text_layer": {
+    "ok": false,
+    "total_chars": 35959,
+    "georgian_chars": 7,
+    "sample": "ivane javaxiSvilis saxelobis Tbilisis saxelmwifo universiteti ekonomikisa da biznesis fakulteti vaxtang Waraia pirdapiri ucxouri investiciebis roli da mniSvneloba qveynis ekonomikuri zrdisaTvis (saqarTvelos magaliTze) disertacia ekonomikis doqtoris akademiuri xarisxis mosapoveblad samecniero xelmZRv"
+   }
+  },
+  {
+   "pdf_url": "https://dspace.nplg.gov.ge:443/bitstream/1234/132432/1/Disertacia.pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\nplg\\Disertacia_1.pdf",
+   "bytes": 1580308,
+   "title": "მეხსიერების და სეპტოჰიპოკამპური სისტემის ურთიერთკავშირის შესწავლა",
+   "text_layer": {
+    "ok": true,
+    "total_chars": 36520,
+    "georgian_chars": 21002,
+    "sample": "საქართველოს საპატრიარქოს წმიდა ანდრია პირველწოდებულის სახელობის ქართული უნივერსიტეტი ლალი ყრუაშვილი ბიოლოგიის დოქტორის აკადემიური ხარისხის მოსაპოვებლად წარმოდგენილი სადისერტაციო ნაშრომი მეხსიერების და სეპტოჰიპოკამპური სისტემის ურთიერთკავშირის შესწავლა დოქტორანტის სამეცნიერო ხელმძღვანელი თემურ ნანეიშ"
+   }
+  },
+  {
+   "pdf_url": "https://dspace.nplg.gov.ge:443/bitstream/1234/132495/1/Disertacia.pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\nplg\\Disertacia_2.pdf",
+   "bytes": 567794,
+   "title": "პროგრამული უზრუნველყოფის მობილურობისა და გაფართოებადობის ზოგიერთი ასპექტი",
+   "text_layer": {
+    "ok": false,
+    "total_chars": 33346,
+    "georgian_chars": 8,
+    "sample": "saqarTvelos teqnikuri universiteti Teodore zarqua programuli uzrunvelyofis mobilurobisa da gafarToebadobis zogierTi aspeqti wardgenilia doqtoris akademiuri xarisxis mosapoveblad sadoqtoro programa “informatika”, Sifri 0401 saqarTvelos teqnikuri universiteti Tbilisi, 0175, saqarTvelo ivlisi, 2015 wel"
+   }
+  }
+ ],
+ "errors": [],
+ "metadata_formats": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "used_prefix": "oai_dc"
+}

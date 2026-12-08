@@ -1,0 +1,63 @@
+{
+ "source": "geostat.ge",
+ "parser": "ka/geostat_parser.py",
+ "downloaded": [
+  {
+   "url": "https://geostat.ge/media/75388/QuarterlyBull_2025_III_Geo.pdf",
+   "title": "კვარტალური ბიულეტენი, 2025 III",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\geostat\\QuarterlyBull_2025_III_Geo.pdf",
+   "layer": {
+    "ok": false,
+    "total_chars": 33045,
+    "georgian_chars": 0,
+    "sample": "© saqarTvelos statistikis erovnuli samsaxuri (saqstati), 2025. cotne dadianis quCa, 30 Tbilisi, 0180, saqarTvelo tel.: (+995 32) 236 72 10, dam. 011 E-mail: info@geostat.ge Internet: www.geostat.ge biuletenSi asaxulia qveynis socialuri, demografiuli da ekonomikuri maCveneblebi. monacemebi warmodgeni"
+   }
+  },
+  {
+   "url": "https://geostat.ge/media/72911/QuarterlyBull_2025_II_Geo.pdf",
+   "title": "კვარტალური ბიულეტენი, 2025 II",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\geostat\\QuarterlyBull_2025_II_Geo.pdf",
+   "layer": {
+    "ok": false,
+    "total_chars": 30960,
+    "georgian_chars": 0,
+    "sample": "© saqarTvelos statistikis erovnuli samsaxuri (saqstati), 2025. cotne dadianis quCa, 30 Tbilisi, 0180, saqarTvelo tel.: (+995 32) 236 72 10, dam. 011 E-mail: info@geostat.ge Internet: www.geostat.ge biuletenSi asaxulia qveynis socialuri, demografiuli da ekonomikuri maCveneblebi. monacemebi warmodgeni"
+   }
+  },
+  {
+   "url": "https://geostat.ge/media/70811/QuarterlyBull_2025_I_Geo.pdf",
+   "title": "კვარტალური ბიულეტენი, 2025 I",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\geostat\\QuarterlyBull_2025_I_Geo.pdf",
+   "layer": {
+    "ok": false,
+    "total_chars": 34652,
+    "georgian_chars": 0,
+    "sample": "© saqarTvelos statistikis erovnuli samsaxuri (saqstati), 2025. cotne dadianis quCa, 30 Tbilisi, 0180, saqarTvelo tel.: (+995 32) 236 72 10, dam. 011 E-mail: info@geostat.ge Internet: www.geostat.ge biuletenSi asaxulia qveynis socialuri, demografiuli da ekonomikuri maCveneblebi. monacemebi warmodgeni"
+   }
+  },
+  {
+   "url": "https://geostat.ge/media/68740/QuarterlyBull_2024_IV_Geo.pdf",
+   "title": "კვარტალური ბიულეტენი, 2024 IV",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\geostat\\QuarterlyBull_2024_IV_Geo.pdf",
+   "layer": {
+    "ok": false,
+    "total_chars": 33524,
+    "georgian_chars": 0,
+    "sample": "© saqarTvelos statistikis erovnuli samsaxuri (saqstati), 2024. cotne dadianis quCa, 30 Tbilisi, 0180, saqarTvelo tel.: (+995 32) 236 72 10, dam. 011 E-mail: info@geostat.ge Internet: www.geostat.ge biuletenSi asaxulia qveynis socialuri, demografiuli da ekonomikuri maCveneblebi. monacemebi warmodgeni"
+   }
+  },
+  {
+   "url": "https://geostat.ge/media/67128/QuarterlyBull_2024_III_Geo.pdf",
+   "title": "კვარტალური ბიულეტენი, 2024 III",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\geostat\\QuarterlyBull_2024_III_Geo.pdf",
+   "layer": {
+    "ok": false,
+    "total_chars": 32227,
+    "georgian_chars": 0,
+    "sample": "© saqarTvelos statistikis erovnuli samsaxuri (saqstati), 2024. cotne dadianis quCa, 30 Tbilisi, 0180, saqarTvelo tel.: (+995 32) 236 72 10, dam. 011 E-mail: info@geostat.ge Internet: www.geostat.ge biuletenSi asaxulia qveynis socialuri, demografiuli da ekonomikuri maCveneblebi. monacemebi warmodgeni"
+   }
+  }
+ ],
+ "pdf_candidates": 5,
+ "pages_visited": 9
+}

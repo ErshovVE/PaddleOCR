@@ -1,0 +1,50 @@
+{
+ "site": "Matsne — Legislative Herald of Georgia (matsne.gov.ge)",
+ "records_enumerated": 8,
+ "pdfs_downloaded": 3,
+ "text_layer_verified": 3,
+ "samples": [
+  {
+   "doc_id": "7063259",
+   "publication": "0",
+   "pdf_url": "https://www.matsne.gov.ge/ka/document/download/7063259/0/ge/pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\matsne\\pdf.pdf",
+   "bytes": 245804,
+   "text_layer": {
+    "ok": true,
+    "total_chars": 27735,
+    "georgian_chars": 14461,
+    "sample": "ბაღდათის მუნიციპალიტეტის საკრებულოს დადგენილება №19 2026 წლის 8 დეკემბერი ქ. ბაღდათი „ბაღდათის მუნიციპალიტეტის 2026 წლის ბიუჯეტის დამტკიცების შესახებ,“ ბაღდათის მუნიციპალიტეტის საკრებულოს 2025 წლის 26 დეკემბრის №25 დადგენილებაში ცვლილების შეტანის შესახებ ,,ადგილობრივი თვითმმართველობის კოდექსი“-ს საქ"
+   }
+  },
+  {
+   "doc_id": "7062948",
+   "publication": "0",
+   "pdf_url": "https://www.matsne.gov.ge/ka/document/download/7062948/0/ge/pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\matsne\\pdf_1.pdf",
+   "bytes": 469186,
+   "text_layer": {
+    "ok": true,
+    "total_chars": 51067,
+    "georgian_chars": 35479,
+    "sample": "ჭიათურის მუნიციპალიტეტის საკრებულოს დადგენილება №24 2026 წლის 4 დეკემბერი ქ. ჭიათურა „ჭიათურის მუნიციპალიტეტის 2026 წლის ბიუჯეტის დამტკიცების შესახებ“ ჭიათურის მუნიციპალიტეტის საკრებულოს 2025 წლის 23 დეკემბრის №23 დადგენილებაში ცვლილების შეტანის თაობაზე საქართველოს ორგანული კანონის „ადგილობრივი თვით"
+   }
+  },
+  {
+   "doc_id": "7062908",
+   "publication": "0",
+   "pdf_url": "https://www.matsne.gov.ge/ka/document/download/7062908/0/ge/pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\matsne\\pdf_2.pdf",
+   "bytes": 82251,
+   "text_layer": {
+    "ok": true,
+    "total_chars": 18625,
+    "georgian_chars": 15700,
+    "sample": "ჭიათურის მუნიციპალიტეტის საკრებულოს დადგენილება №22 2026 წლის 4 დეკემბერი ქ. ჭიათურა ჭიათურის მუნიციპალიტეტის მერიის ელექტრონული საქმისწარმოების წესის დამტკიცების შესახებ საქართველოს ორგანული კანონის „ადგილობრივი თვითმმართველობის კოდექსი“ მე-19 მუხლის „კ“ ქვეპუნქტისა და 61-ე მუხლის მე-2 ნაწილის საფუ"
+   }
+  }
+ ],
+ "errors": [
+  "download https://www.matsne.gov.ge/ka/document/download/7062921/0/ge/pdf: not a PDF (Content-Type=text/html; charset=UTF-8, first bytes=b'<br />\\n<')"
+ ]
+}

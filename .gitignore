@@ -38,3 +38,12 @@ test_tipc/web/node_modules/
 
 .venv/
 .worktrees/
+.agents/
+
+# ka/sr dataset research: downloaded documents and debug dumps stay out of git
+ka/samples/
+ka/documents/
+ka/_debug_*
+sr/samples/
+sr/documents/
+triton_smoke_test.py

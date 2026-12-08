@@ -1,0 +1,60 @@
+{
+ "site": "OpenScience.ge (DSpace-CRIS, science papers/dissertations)",
+ "oai_base": "https://openscience.ge/server/oai/request",
+ "records_enumerated": 12,
+ "pdfs_downloaded": 3,
+ "text_layer_verified": 2,
+ "samples": [
+  {
+   "pdf_url": "https://artsmediajournal.tafu.edu.ge/wp-content/uploads/2023/12/N6.2016_tradition-and-innovation.pdf",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\openscience\\N6.2016_tradition-and-innovation.pdf",
+   "bytes": 4229961,
+   "title": "პოლიკარპე კაკაბაძის კლასიკური პიესების სტურუასეული კონცეფციები",
+   "text_layer": {
+    "ok": false,
+    "total_chars": 19560,
+    "georgian_chars": 0,
+    "sample": "tradicia da inovacia TRADITION AND INNOVATION XX ÓÀ ÖÊÖÍÉÓ áÄËÏÅÍÄÁÀ ART OF THE 20 th CENTURY tradicia da siaxle Tradition and Innovation XX ÓÀ ÖÊÖÍÉÓ áÄËÏÅÍÄÁÀ ART OF THE 20 th CENTURY VI 1 saqarTvelos SoTa rusTavelis Teatrisa da kinos saxelmwifo universiteti SHOTA RUSTA VELI THEATRE AND FILM GEORG"
+   }
+  },
+  {
+   "pdf_url": "https://openscience.ge/bitstreams/1540bff0-0a3f-46e1-909c-66e1acf8be83/download",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\openscience\\download.pdf",
+   "bytes": 1125959,
+   "title": "საკუთრების უფლება და მისი შეზღუდვის საფუძვლები. (საქართველოსა და უცხო ქვეყნების პრაქტიკის მაგალითზე)",
+   "text_layer": {
+    "ok": true,
+    "total_chars": 33984,
+    "georgian_chars": 24423,
+    "sample": "i იმედა ინდაშვილი საკუთრების უფლება და მისი შეზღუდვის საფუძვლები. (საქართველოსა და უცხო ქვეყნების პრაქტიკის მაგალითზე) სამაგისტრო ნაშრომი წარმოდგენილია სამართლის მაგისტრის აკადემიური ხარისხის მოსაპოვებლად აღმოსავლეთ ევროპის უნივერსიტეტი თბილისი, 0178, საქართველო 2021 წელი საავტორო უფლება © 2021 წელი"
+   }
+  },
+  {
+   "pdf_url": "https://openscience.ge/bitstreams/d293c695-349a-43fd-a9e4-03b44e350715/download",
+   "path": "C:\\Users\\pirat\\Documents\\GitHub\\PaddleOCR\\ka\\samples\\openscience\\download_1.pdf",
+   "bytes": 340387,
+   "title": "სპონსორობისა და რეკლამირების საკითხი ქართულ საზოგადოებრივ მაუწყებელში: დისკუსიები და საერთაშორისო გამოცდილება",
+   "text_layer": {
+    "ok": true,
+    "total_chars": 33743,
+    "georgian_chars": 23345,
+    "sample": "ივანე ჯავახიშვილის სახელობის თბილისის სახელმწიფო უნივერსიტეტი თამთა ჩხაიძე სპონსორობისა და რეკლამირების საკითხი ქართულ საზოგადოებრივ მაუწყებელში: დისკუსიები და საერთაშორისო გამოცდილება სოციალურ და პოლიტიკურ მეცნიერებათა ფაკულტეტი სამაგისტრო პროგრამა “მასობრივი კომუნიკაციისა და მედიის კვლევები” სამაგ"
+   }
+  }
+ ],
+ "errors": [],
+ "metadata_formats": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "used_prefix": "oai_dc"
+}

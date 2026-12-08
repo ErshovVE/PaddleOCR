@@ -1,0 +1,8 @@
+{
+ "source": "audit.gov.ge",
+ "parser": null,
+ "status": "skipped",
+ "reason": "DNS failure: audit.gov.ge / www.audit.gov.ge do not resolve. Local resolver: getaddrinfo failed; Cloudflare DoH and Google DoH both return Status=2 (SERVFAIL, no answers) — the domain is unresolvable globally, not a local network issue. Variants stateaudit.gov.ge / as.gov.ge / audit.ge also fail. Wayback CDX has zero snapshots for audit.gov.ge (url never archived). The URL in ru_ocr/docs/ru/KA_SR_RESEARCH.md appears stale or never valid. No page fetched, no PDFs downloaded. 2 iterations used (direct DNS + external DoH/Wayback verification), per the politeness rule.",
+ "checked_at": "2026-12-08T13:19Z",
+ "downloaded": []
+}
