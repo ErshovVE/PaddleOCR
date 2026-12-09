@@ -26,12 +26,11 @@ from urllib.parse import urljoin, quote
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from _common import polite_get, looks_like_pdf, pdf_text_report, save_pdf  # noqa: E402
+from _common import fetch_pdf_bytes, polite_get, pdf_text_report, save_pdf  # noqa: E402
 
 DOCS_DIR = os.path.join(HERE, "documents")
 MANIFEST = os.path.join(DOCS_DIR, "manifest.jsonl")
 MAX_PDF_BYTES = 30 * 1024 * 1024
-CYR_RE = re.compile(r"[\u0400-\u04FF]")
 
 
 def log(entry):
@@ -159,17 +158,14 @@ def main():
             source, url = cand
             if url in tried:
                 continue
-            r = polite_get(quote(url, safe=":/?&=%"), timeout=180)
-            if r is None or not looks_like_pdf(r):
-                log({"source": source, "url": url, "status": "failed",
-                     "error": f"not a PDF or give-up ({r.status_code if r is not None else 'None'})"})
+            tried.add(url)
+            data, err = fetch_pdf_bytes(quote(url, safe=":/?&=%"), MAX_PDF_BYTES, timeout=180)
+            if data is None:
+                log({"source": source, "url": url, "status": "failed", "error": err})
                 continue
-            if len(r.content) > MAX_PDF_BYTES:
-                log({"source": source, "url": url, "status": "failed", "error": "too large"})
-                continue
-            rep = pdf_text_report(r.content)
-            cyr = len(CYR_RE.findall(rep["sample_text"]))
-            if rep["quality"] == "clean" and rep["text_chars"] > 100 and cyr >= 10:
+            rep = pdf_text_report(data)
+            cyr = rep["cyrillic_chars"]
+            if rep["quality"] == "clean" and rep["text_chars"] > 100 and cyr >= 50:
                 dest = os.path.join(DOCS_DIR, source)
                 name = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.basename(url.split("?")[0])) or "doc.pdf"
                 if not name.lower().endswith(".pdf"):
@@ -179,17 +175,17 @@ def main():
                 while os.path.exists(path):
                     path = os.path.join(dest, name[:-4] + f"_{i}.pdf")
                     i += 1
-                save_pdf(r.content, path)
+                save_pdf(data, path)
                 total_kept += 1
                 kept[source] = kept.get(source, 0) + 1
                 log({"source": source, "url": url, "status": "kept", "path": path,
-                     "bytes": len(r.content), "pages": rep["pages"],
-                     "text_chars": rep["text_chars"], "cyrillic_in_sample": cyr,
+                     "bytes": len(data), "pages": rep["pages"],
+                     "text_chars": rep["text_chars"], "cyrillic_chars": cyr,
                      "sample": rep["sample_text"][:120]})
             else:
                 log({"source": source, "url": url, "status": "rejected",
                      "quality": rep["quality"], "text_chars": rep["text_chars"],
-                     "cyrillic_in_sample": cyr})
+                     "cyrillic_chars": cyr})
         for name in exhausted:
             sources.pop(name, None)
         print(f"cycle {cycle}: kept_total={total_kept} kept={kept} active={list(sources)}", flush=True)

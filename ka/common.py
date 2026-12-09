@@ -68,7 +68,9 @@ def verify_text_layer(pdf_path, min_chars=200, min_georgian_chars=50):
             t = page.extract_text() or ""
             text_parts.append(t)
         text = "\n".join(text_parts)
-        georgian = sum(1 for ch in text if "\u10a0" <= ch <= "\u10ff")
+        georgian = sum(
+            1 for ch in text if ("\u10d0" <= ch <= "\u10f0") or ("\u1c90" <= ch <= "\u1cbf")
+        )
         ok = len(text) >= min_chars and georgian >= min_georgian_chars
         sample = " ".join(text.split())[:300]
         return {"ok": ok, "total_chars": len(text), "georgian_chars": georgian, "sample": sample}

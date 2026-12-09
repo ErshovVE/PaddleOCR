@@ -63,7 +63,7 @@ SOURCES = {
 PDF_RE = re.compile(r'["\']([^"\'<>\s]+?\.pdf)(?:[#?][^"\']*)?["\']', re.I)
 HREF_RE = re.compile(r'href=(?:"([^"]+)"|\'([^\']+)\')', re.I)
 ASSET_EXT = (".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico",
-             ".woff", ".woff2", ".ttf", ".eot", ".map", ".xml", ".json")
+             ".woff", ".woff2", ".ttf", ".eot", ".map", ".xml", ".json", ".pdf")
 SKIP_LINK_HINTS = ("logout", "login", "calendar/print", "mailto:", "tel:", "javascript:")
 
 

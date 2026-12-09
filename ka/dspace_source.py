@@ -32,6 +32,7 @@ SITES = {
         "name": "Iverieli / National Parliamentary Library of Georgia (dspace.nplg.gov.ge)",
         "oai": "https://dspace.nplg.gov.ge/oai/request",
         "prefix": "oai_dc",
+        "set": "com_1234_131461",
         "max_mb": 20,
     },
     "iliauni": {
@@ -121,6 +122,8 @@ def download_pdf(url, dest_dir, site_key, max_bytes=MAX_PDF_BYTES):
 
 def run_site(site_key, max_records=30, samples_wanted=3, set_name=None):
     cfg = SITES[site_key]
+    if set_name is None:
+        set_name = cfg.get("set")
     dest = os.path.join(SAMPLES_DIR, site_key)
     result = {
         "site": cfg["name"], "oai_base": cfg["oai"], "records_enumerated": 0,

@@ -51,7 +51,9 @@ def verify_text_layer(pdf_path, min_chars=200, min_georgian_chars=50):
             tp.close()
             page.close()
         text = "\n".join(parts)
-        georgian = sum(1 for ch in text if "\u10a0" <= ch <= "\u10ff")
+        georgian = sum(
+            1 for ch in text if ("\u10d0" <= ch <= "\u10f0") or ("\u1c90" <= ch <= "\u1cbf")
+        )
         ok = len(text) >= min_chars and georgian >= min_georgian_chars
         sample = " ".join(text.split())[:300]
         return {"ok": ok, "total_chars": len(text), "georgian_chars": georgian, "sample": sample}
@@ -98,7 +100,6 @@ def load_manifest():
 def matsne_candidates():
     """Yield (source, pdf_url) from paginated Matsne search."""
     seen = set()
-    prev_ids = None
     page = 1
     while True:
         url = matsne_parser.SEARCH_URL + (f"&page={page}" if page > 1 else "")
@@ -118,10 +119,6 @@ def matsne_candidates():
                 pairs.append((d, p))
         if not pairs:
             return
-        if prev_ids is not None and [d for d, _ in pairs] == prev_ids:
-            print("matsne: pagination not supported (page 2 identical), stopping matsne", flush=True)
-            return
-        prev_ids = [d for d, _ in pairs]
         for d, p in pairs:
             yield ("matsne", f"{MATSNE_BASE}/ka/document/download/{d}/{p}/ge/pdf")
         page += 1
@@ -133,7 +130,12 @@ def dspace_candidates(site_key):
     """Yield (source, pdf_url) by harvesting OAI records and resolving landings."""
     cfg = SITES[site_key]
     try:
-        rec_iter = list_records(cfg["oai"], metadata_prefix=cfg["prefix"], max_records=4000)
+        rec_iter = list_records(
+            cfg["oai"],
+            metadata_prefix=cfg["prefix"],
+            max_records=4000,
+            set_name=cfg.get("set"),
+        )
         for rec in rec_iter:
             landings = record_landing_urls(rec)
             if not landings:
@@ -206,6 +208,7 @@ def main():
             source, url = cand
             if url in tried:
                 continue
+            tried.add(url)
             dest = os.path.join(DOCS_DIR, source)
             try:
                 dl = download_pdf(url, dest, source, max_bytes=MAX_PDF_BYTES)

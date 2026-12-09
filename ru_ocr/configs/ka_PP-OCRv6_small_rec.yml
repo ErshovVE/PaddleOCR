@@ -1,7 +1,8 @@
 # KA+EN (Georgian Mkhedruli + English) document text recognition on PP-OCRv6 small.
 # Based on ru_ocr/configs/ru_PP-OCRv6_small_rec.yml:
 #   * own dictionary (ka_dict: 33 Mkhedruli + EN + digits + punctuation + ₾/€; 133 chars + space;
-#     normalize Mtavruli -> Mkhedruli via .lower() during label preparation), max_text_length 250;
+#     normalize Mtavruli U+1C90-U+1CB0 -> Mkhedruli U+10D0-U+10F0 during label preparation,
+#     preserving EN letter case), max_text_length 250;
 #   * Backbone.train_seq_len: -1 -> CTC length grows with width at train time (long lines fit);
 #   * MultiScaleSampler: max_w 2400, a share of the batches sorted by w/h (0.5 here, 0.8 in Kaggle runs),
 #     padded to the longest image;
