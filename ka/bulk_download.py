@@ -19,6 +19,7 @@ of downloaded data (ka/documents/ is gitignored).
 Usage: python bulk_download.py [--target 500] [--limit-per-source N]
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -166,6 +167,20 @@ def univ_candidates(source_key):
         yield (source_key, url)
 
 
+def existing_sha256():
+    seen = set()
+    if os.path.isdir(DOCS_DIR):
+        for top, _, files in os.walk(DOCS_DIR):
+            for fn in files:
+                if fn.lower().endswith(".pdf"):
+                    try:
+                        with open(os.path.join(top, fn), "rb") as f:
+                            seen.add(hashlib.sha256(f.read()).hexdigest())
+                    except OSError:
+                        pass
+    return seen
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", type=int, default=500)
@@ -174,6 +189,7 @@ def main():
     args = ap.parse_args()
 
     tried, kept = load_manifest()
+    seen_hashes = existing_sha256()
     sources = {
         "matsne": matsne_candidates(),
         "tsu": dspace_candidates("tsu"),
@@ -218,12 +234,19 @@ def main():
             if not dl["ok"]:
                 log({"source": source, "url": url, "status": "failed", "error": dl.get("error")})
                 continue
+            with open(dl["path"], "rb") as fh:
+                digest = hashlib.sha256(fh.read()).hexdigest()
+            if digest in seen_hashes:
+                os.remove(dl["path"])
+                log({"source": source, "url": url, "status": "duplicate", "sha256": digest})
+                continue
             check = verify_text_layer(dl["path"])
             if check["ok"]:
+                seen_hashes.add(digest)
                 total_kept += 1
                 kept[source] = kept.get(source, 0) + 1
                 log({"source": source, "url": url, "status": "kept", "path": dl["path"],
-                     "bytes": dl["bytes"], "total_chars": check["total_chars"],
+                     "bytes": dl["bytes"], "sha256": digest, "total_chars": check["total_chars"],
                      "georgian_chars": check["georgian_chars"], "sample": check["sample"][:120]})
             else:
                 os.remove(dl["path"])

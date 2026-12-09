@@ -8,16 +8,19 @@ download N_TARGET samples, verify text layer.
 """
 from __future__ import annotations
 
+import html
 import os
 import re
 import sys
+from urllib.parse import urljoin
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from _common import polite_get, looks_like_pdf, pdf_text_report, save_pdf  # noqa: E402
+from _common import fetch_pdf_bytes, polite_get, pdf_text_report, save_pdf  # noqa: E402
 
 BASE = "https://www.parlament.gov.rs"
 OUT = os.path.join(os.path.dirname(__file__), "..", "samples", "parlament")
 N_TARGET = 3
+MAX_BYTES = 30 * 1024 * 1024
 
 
 def main() -> None:
@@ -28,9 +31,7 @@ def main() -> None:
         return
     pdfs = []
     for m in re.finditer(r'href="([^"]*\.pdf[^"]*)"', r.text, re.I):
-        href = m.group(1).split("#")[0]
-        if href.startswith("/"):
-            href = BASE + href
+        href = urljoin(r.url, html.unescape(m.group(1)).split("#")[0])
         if href not in pdfs:
             pdfs.append(href)
     print(f"found {len(pdfs)} PDF links on landing")
@@ -38,18 +39,15 @@ def main() -> None:
     for pdf_url in pdfs:
         if got >= N_TARGET:
             break
-        r = polite_get(pdf_url, timeout=180)
-        if r is None or not looks_like_pdf(r):
-            print(f"  failed: {pdf_url}")
-            continue
-        if len(r.content) > 30 * 1024 * 1024:
-            print(f"  too large, skip: {pdf_url}")
+        data, err = fetch_pdf_bytes(pdf_url, MAX_BYTES, timeout=180)
+        if data is None:
+            print(f"  failed ({err}): {pdf_url}")
             continue
         got += 1
         path = os.path.join(OUT, os.path.basename(pdf_url))
-        save_pdf(r.content, path)
-        rep = pdf_text_report(r.content)
-        print(f"  saved {path} ({len(r.content)//1024} KB) pages={rep['pages']} "
+        save_pdf(data, path)
+        rep = pdf_text_report(data)
+        print(f"  saved {path} ({len(data)//1024} KB) pages={rep['pages']} "
               f"text_chars={rep['text_chars']} ok={rep['ok']}")
         if rep["ok"]:
             verified += 1

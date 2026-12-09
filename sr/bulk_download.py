@@ -16,6 +16,7 @@ of downloaded data (sr/documents/ is gitignored).
 Run with: C:\\Users\\pirat\\Documents\\GitHub\\doc-generator\\.venv\\Scripts\\python.exe bulk_download.py
 """
 import argparse
+import html as html_mod
 import json
 import os
 import re
@@ -60,7 +61,7 @@ def load_manifest():
 def pdf_hrefs(html, base_url, only=None):
     out = []
     for m in re.finditer(r'href="([^"]*\.pdf[^"]*)"', html, re.I):
-        href = urljoin(base_url, m.group(1).split("#")[0])
+        href = urljoin(base_url, html_mod.unescape(m.group(1)).split("#")[0])
         if only and not only(href):
             continue
         if href not in out:
@@ -159,14 +160,16 @@ def main():
             if url in tried:
                 continue
             tried.add(url)
-            data, err = fetch_pdf_bytes(quote(url, safe=":/?&=%"), MAX_PDF_BYTES, timeout=180)
+            data, err = fetch_pdf_bytes(quote(url, safe=":/?&=%()+,;'@~"), MAX_PDF_BYTES, timeout=180)
             if data is None:
                 log({"source": source, "url": url, "status": "failed", "error": err})
                 continue
             rep = pdf_text_report(data)
-            cyr = rep["cyrillic_chars"]
-            if rep["quality"] == "clean" and rep["text_chars"] > 100 and cyr >= 50:
-                dest = os.path.join(DOCS_DIR, source)
+            cyr, lat = rep["cyrillic_chars"], rep["latin_chars"]
+            is_cyr = rep["quality"] == "clean" and rep["text_chars"] > 100 and cyr >= 50
+            is_lat = rep["quality"] == "clean" and rep["text_chars"] > 100 and lat > cyr * 3 and lat >= 50
+            if is_cyr or is_lat:
+                dest = os.path.join(DOCS_DIR, source if is_cyr else "latin")
                 name = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.basename(url.split("?")[0])) or "doc.pdf"
                 if not name.lower().endswith(".pdf"):
                     name += ".pdf"
@@ -178,14 +181,14 @@ def main():
                 save_pdf(data, path)
                 total_kept += 1
                 kept[source] = kept.get(source, 0) + 1
-                log({"source": source, "url": url, "status": "kept", "path": path,
-                     "bytes": len(data), "pages": rep["pages"],
-                     "text_chars": rep["text_chars"], "cyrillic_chars": cyr,
+                log({"source": source, "url": url, "status": "kept", "script": "cyr" if is_cyr else "lat",
+                     "path": path, "bytes": len(data), "pages": rep["pages"],
+                     "text_chars": rep["text_chars"], "cyrillic_chars": cyr, "latin_chars": lat,
                      "sample": rep["sample_text"][:120]})
             else:
                 log({"source": source, "url": url, "status": "rejected",
                      "quality": rep["quality"], "text_chars": rep["text_chars"],
-                     "cyrillic_chars": cyr})
+                     "cyrillic_chars": cyr, "latin_chars": lat})
         for name in exhausted:
             sources.pop(name, None)
         print(f"cycle {cycle}: kept_total={total_kept} kept={kept} active={list(sources)}", flush=True)

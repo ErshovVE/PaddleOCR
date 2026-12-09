@@ -63,5 +63,9 @@ def detect_prefix(oai_base):
     el = root.find(".//{http://www.openarchives.org/OAI/2.0/}metadataNamespace")
     ns = el.text if el is not None else ""
     root2 = fetch_oai_page(f"{oai_base}?verb=ListMetadataFormats")
-    formats = [f.text for f in root2.iter(f"{OAI_NS}metadataFormat")]
+    formats = [
+        (f.text or "").strip()
+        for f in root2.iter(f"{OAI_NS}metadataPrefix")
+        if (f.text or "").strip()
+    ]
     return {"metadataNamespace": ns, "formats": formats}

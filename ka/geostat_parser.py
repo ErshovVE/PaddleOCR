@@ -86,20 +86,23 @@ def download(url, dest_dir):
         print(f"  = already present: {name}")
         return dest, True
     r = common.polite_get(url, headers_extra={"Accept": "*/*"}, stream=True)
-    if r.status_code != 200:
-        print(f"  ! HTTP {r.status_code} for {url}")
-        return None, False
-    size = 0
-    with open(dest, "wb") as f:
-        for chunk in r.iter_content(chunk_size=65536):
-            size += len(chunk)
-            if size > MAX_FILE_BYTES:
-                f.close()
-                os.remove(dest)
-                print(f"  ! too large (>20MB): {url}")
-                return None, False
-            f.write(chunk)
-    ctype = r.headers.get("Content-Type", "")
+    try:
+        if r.status_code != 200:
+            print(f"  ! HTTP {r.status_code} for {url}")
+            return None, False
+        size = 0
+        with open(dest, "wb") as f:
+            for chunk in r.iter_content(chunk_size=65536):
+                size += len(chunk)
+                if size > MAX_FILE_BYTES:
+                    f.close()
+                    os.remove(dest)
+                    print(f"  ! too large (>20MB): {url}")
+                    return None, False
+                f.write(chunk)
+        ctype = r.headers.get("Content-Type", "")
+    finally:
+        r.close()
     print(f"  + {name} ({size} bytes, {ctype})")
     return dest, True
 

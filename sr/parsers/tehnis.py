@@ -15,11 +15,12 @@ import sys
 from urllib.parse import urljoin
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from _common import polite_get, looks_like_pdf, pdf_text_report, save_pdf  # noqa: E402
+from _common import fetch_pdf_bytes, polite_get, pdf_text_report, save_pdf  # noqa: E402
 
 BASE = "http://tehnis.privreda.gov.rs"
 OUT = os.path.join(os.path.dirname(__file__), "..", "samples", "tehnis")
 N_TARGET = 3
+MAX_BYTES = 30 * 1024 * 1024
 
 
 def main() -> None:
@@ -42,12 +43,9 @@ def main() -> None:
     for pdf_url in ordered:
         if got >= N_TARGET:
             break
-        r = polite_get(pdf_url, timeout=180)
-        if r is None or not looks_like_pdf(r):
-            print(f"  failed: {pdf_url}")
-            continue
-        if len(r.content) > 30 * 1024 * 1024:
-            print(f"  too large, skip: {pdf_url}")
+        data, err = fetch_pdf_bytes(pdf_url, MAX_BYTES, timeout=180)
+        if data is None:
+            print(f"  failed ({err}): {pdf_url}")
             continue
         got += 1
         base_name = os.path.basename(pdf_url.split("?")[0])
@@ -56,9 +54,9 @@ def main() -> None:
             name = "x" + name
         used_names.add(name)
         path = os.path.join(OUT, name)
-        save_pdf(r.content, path)
-        rep = pdf_text_report(r.content)
-        print(f"  saved {path} ({len(r.content)//1024} KB) pages={rep['pages']} "
+        save_pdf(data, path)
+        rep = pdf_text_report(data)
+        print(f"  saved {path} ({len(data)//1024} KB) pages={rep['pages']} "
               f"chars={rep['text_chars']} quality={rep['quality']}")
         if rep["quality"] == "clean":
             verified += 1
