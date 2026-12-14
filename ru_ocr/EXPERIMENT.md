@@ -235,7 +235,9 @@ the two agree against it.
 
 Synthetic lines have exact labels and are not touched.
 
-## 8. Fine-tuning on the cleaned labels (ft4)
+## 8. Fine-tuning on the cleaned labels (ft4 and ft5)
+
+### ft4 — first run on cleaned labels
 
 | | |
 |---|---|
@@ -244,37 +246,59 @@ Synthetic lines have exact labels and are not touched.
 | Schedule | 2 epochs (~173 600 steps), cosine from 0.0005, no warmup |
 | Hardware | 2× T4, two 12 h sessions, ~9 700 steps/h |
 
+### ft5 — low-LR cosine tail
+
+| | |
+|---|---|
+| Start | weights of ft4 `best_accuracy`; new optimizer and schedule |
+| Data | `all_train_clean` (3 995 865 lines) |
+| Schedule | 2 epochs (~173 700 steps), cosine from 0.0001 to 0, no warmup |
+| Hardware | 2× T4, two sessions (~11.3 h + ~7 h), `kaggle/ru_train_ft5_2xT4.ipynb` |
+
+At the start of ft4, the `5e-4` LR briefly raised `CTCLoss` and depressed validation accuracy (`0.935–0.948`) until the
+cosine schedule dropped below `~2e-4`. Starting ft5 at `1e-4` avoided that dip altogether, lowered median `CTCLoss`
+from `0.62` (end of ft4) to `0.57` (`Total Loss` `1.48 → 1.44`), while `NRTRLoss` remained at its label-smoothing
+floor (`~0.854`), confirming a clean plateau on `all_train_clean`.
+
+![RU PP-OCRv6 small training history: pretrain → ft3 → ft4 → ft5](docs/images/ru_training_history.png)
+
+![ft4 vs ft5 comparison: loss, LR, and validation accuracy](docs/images/ru_ft4_vs_ft5.png)
+
 ## 9. Results
 
 `tools/eval.py` (the training eval: every line at its own width, batch of similar widths, exact match, spaces
-count), PaddleOCR 3.3.1, same checkpoints on both sets:
+count), PaddleOCR 3.3.1, same checkpoints on both sets (CPU fp32):
 
 | Model | `all_val5k_clean` (4 241) | `all_val5k` (5 000, raw labels) |
 |---|---|---|
 | ft3 | 0.9505 | 0.7738 |
-| **ft4** | **0.9599** | **0.7844** |
+| ft4 | 0.9604 | 0.7844 |
+| **ft5** | **0.9630** | **0.7852** |
 
 Line accuracy by label length on `all_val5k_clean`:
 
-| Length | ft3 | ft4 | Lines |
-|---|---|---|---|
-| 0–15 | 0.923 | **0.936** | 1 246 |
-| 16–40 | 0.972 | 0.970 | 1 024 |
-| 41–60 | 0.964 | **0.974** | 1 257 |
-| 61+ | 0.944 | **0.964** | 714 |
+| Length | ft3 | ft4 | ft5 | Lines |
+|---|---|---|---|---|
+| 0–15 | 0.923 | 0.937 | **0.941** | 1 246 |
+| 16–40 | 0.972 | 0.970 | **0.973** | 1 024 |
+| 41–60 | 0.964 | 0.974 | **0.977** | 1 257 |
+| 61+ | 0.944 | **0.964** | 0.962 | 714 |
 
-- ft4 is better on both sets; the gain on the **raw** labels (+1.06 points) is not smaller than on the cleaned
-  ones (+0.94), so it is not an artifact of cleaning the validation with the same rule.
+- ft4 and ft5 are better on both sets; the ft4 gain on the **raw** labels (+1.06 points) is not smaller than on the
+  cleaned ones (+0.99 points), so it is not an artifact of cleaning the validation with the same rule.
+- The low-LR tail (**ft5**) added another **+0.26 points** (+11 exact lines, NED `0.9898 → 0.9899`) on
+  `all_val5k_clean` and **+0.08 points** (+4 lines) on raw `all_val5k`, mostly on short and medium lines (0–60 chars).
 - The cleaned validation is easier than the raw one by construction: lines where model and label disagreed and
   the VLM confirmed neither were removed. The true accuracy lies between the two columns; the raw column is a
   lower bound, since many of its "errors" are label errors.
-- Long lines gained the most (+2 points), confirming that long-line training works.
+- Long lines gained the most (+1.8–2.0 points over ft3), confirming that long-line training works.
 - Eval with batch 1 (no padding at all) gives the same accuracy as with batches (ft3 on an earlier version of
   the cleaned set: 0.904 vs 0.905): the model does not depend on padding.
 
 ### Inference speed on CPU
 
-`scripts/benchmark.py` on the 4 241 lines of `all_val5k_clean`. Kaggle CPU session: AMD EPYC 7B12, 2 cores ×
+`scripts/benchmark.py` on the 4 241 lines of `all_val5k_clean` (speed measured on ft4; ft5 has the exact same
+architecture and ONNX graph). Kaggle CPU session: AMD EPYC 7B12, 2 cores ×
 2 threads (4 available to the process), 31 GB RAM. PaddleX `create_model`, images decoded in memory, library default
 threads. Full table and hardware header: [`benchmarks/kaggle-cpu-4cores/`](benchmarks/kaggle-cpu-4cores/).
 
@@ -287,7 +311,7 @@ threads. Full table and hardware header: [`benchmarks/kaggle-cpu-4cores/`](bench
 Lines per second; "sorted": lines ordered by width/height before batching.
 
 - **The backends read the same.** With the same batching, Paddle, ONNX Runtime and OpenVINO give identical texts on
-  all 4 241 lines: the ONNX export loses nothing, the backend changes only the speed.
+  all 4 241 lines (verified on both ft4 and the ft5 export): the ONNX export loses nothing, the backend changes only the speed.
 - **ONNX Runtime and OpenVINO are ~2.7× faster than Paddle** at batch 1 (54 ms per line against 146 ms).
 - **On CPU a batch helps only with lines of similar width.** Every line of a batch is padded to the widest one:
   - without sorting, batches 4 and 8 are slower than batch 1;
@@ -299,9 +323,8 @@ Lines per second; "sorted": lines ordered by width/height before batching.
 
 ## 10. Known limitations
 
-This is a research project, not a production model. ft4 is two short fine-tuning stages; it was not polished by a
-long training tail at a small learning rate. In our experience such a tail removes the rare systematic slips like a
-trailing space or `б`/`6`, `з`/`3` confusions.
+This is a research project, not a production model. After the ft5 low-LR tail (`1e-4 → 0`), training reached a clean
+plateau on `all_train_clean`: further gains require new data and/or re-annotating hard cases rather than more epochs.
 
 - **A trailing space in batch inference.** In batches padded to the widest line a prediction can end with a space
   (none of the labels does). ft3 had it on ~5 % of the lines. In ft4 it has almost gone: 8 of 4 241 lines with
@@ -322,7 +345,7 @@ trailing space or `б`/`6`, `з`/`3` confusions.
 | Real crops from PDF text layers | `ocr_markup` (separate repository) |
 | Label files with width / height, train/val split, merge | `tools/add_wh.py`, `tools/merge_labels.py` |
 | Archives for Kaggle | `tools/pack_dataset.py --format tar` (or `--from-zip`) |
-| Training | `kaggle/ru_train_2xT4.ipynb` + `configs/ru_PP-OCRv6_small_rec.yml` |
+| Training (pretrain / ft3 / ft4) and low-LR tail (ft5) | `kaggle/ru_train_2xT4.ipynb`, `kaggle/ru_train_ft5_2xT4.ipynb` + `configs/ru_PP-OCRv6_small_rec.yml` |
 | Predictions on the real lines, review tables | `kaggle/ru_export_eval_predict.ipynb` (`RUN_PREDICTIONS = True`), `tools/build_review.py` |
 | VLM check | `kaggle/ru_vlm_check_stroyinf.ipynb` (built by `kaggle/make_vlm_nb.py`), `tools/vlm_review.py` |
 | Cleaned label files | `tools/clean_labels_vlm.py` |
