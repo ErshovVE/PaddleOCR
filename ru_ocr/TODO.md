@@ -13,7 +13,7 @@ EXPERIMENT (section 9). Left: the same on a GPU session (`paddle gpu`).
   - CPU: model, physical and logical cores, cores actually available to the process (affinity and cgroup quota:
     Kaggle gives fewer than the host has), RAM;
   - versions of paddlepaddle, paddlex, onnxruntime, openvino.
-- **Data:** the val set (`all_val5k_clean_w_h.txt`, 4 241 lines), the ft4 model.
+- **Data:** the val set (`all_val5k_clean_w_h.txt`, 4 241 lines), the ft4/ft5 model (identical architecture and ONNX graph).
 - **Backends:**
   - the native engine (Paddle inference) on GPU;
   - the native engine on CPU;
