@@ -36,21 +36,48 @@ def _parse_record(rec):
     return {"identifier": ident, "datestamp": date, "fields": fields}
 
 
-def list_records(oai_base, metadata_prefix="oai_dc", set_name=None, max_records=None):
-    """Yield parsed record dicts, following resumptionToken pages."""
-    url = f"{oai_base}?verb=ListRecords&metadataPrefix={metadata_prefix}"
+def list_records(
+    oai_base,
+    metadata_prefix="oai_dc",
+    set_name=None,
+    max_records=None,
+    start_token=None,
+    on_token=None,
+):
+    """Yield parsed record dicts, following resumptionToken pages.
+
+    If start_token is given, tries resuming from it first; if the server
+    rejects an expired token (badResumptionToken), falls back to page 1.
+    """
+    first_url = f"{oai_base}?verb=ListRecords&metadataPrefix={metadata_prefix}"
     if set_name:
-        url += f"&set={quote(set_name)}"
+        first_url += f"&set={quote(set_name)}"
+    url = (
+        f"{oai_base}?verb=ListRecords&resumptionToken={quote(start_token)}"
+        if start_token
+        else first_url
+    )
     count = 0
+    tried_token = bool(start_token)
     while url:
-        root = fetch_oai_page(url)
+        try:
+            root = fetch_oai_page(url)
+        except RuntimeError as e:
+            if tried_token and "badResumptionToken" in str(e):
+                tried_token = False
+                url = first_url
+                continue
+            raise
+        tried_token = False
         for rec in root.iter(f"{OAI_NS}record"):
             yield _parse_record(rec)
             count += 1
             if max_records and count >= max_records:
                 return
         token_el = root.find(f".//{OAI_NS}resumptionToken")
-        token = token_el.text if token_el is not None else None
+        token = (token_el.text or "").strip() if token_el is not None else ""
+        if on_token is not None:
+            on_token(token or None)
         if token:
             url = f"{oai_base}?verb=ListRecords&resumptionToken={quote(token)}"
         else:

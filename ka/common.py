@@ -9,6 +9,7 @@ Hard rules (owner):
 import json
 import os
 import random
+import threading
 import time
 import urllib.robotparser
 
@@ -18,24 +19,38 @@ UA = "OuroborosOCR-Research/1.0 (Georgian OCR dataset research; polite sequentia
 TIMEOUT = 30
 
 _last_request_at = {}  # host -> monotonic timestamp
+_host_locks = {}       # host -> threading.Lock (strictly sequential per host)
+_host_locks_guard = threading.Lock()
 _MIN_DELAY = 4.0
 _MAX_DELAY = 8.0
 
 
+def _lock_for_host(host):
+    with _host_locks_guard:
+        lock = _host_locks.get(host)
+        if lock is None:
+            lock = threading.Lock()
+            _host_locks[host] = lock
+        return lock
+
+
 def polite_get(url, session=None, headers_extra=None, max_retries=1, stream=False):
-    """GET with per-host delay, honest UA, limited retries. Returns Response or raises."""
+    """GET with strictly sequential per-host delay (4-8 s), honest UA. Returns Response or raises."""
     from urllib.parse import urlparse
     host = urlparse(url).netloc.lower()
     sess = session or requests
-    last = _last_request_at.get(host, 0)
-    wait = _MIN_DELAY + random.uniform(0, _MAX_DELAY - _MIN_DELAY) - (time.monotonic() - last)
-    if wait > 0:
-        time.sleep(wait)
     headers = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8"}
     if headers_extra:
         headers.update(headers_extra)
-    resp = sess.get(url, headers=headers, timeout=TIMEOUT, allow_redirects=True, stream=stream)
-    _last_request_at[host] = time.monotonic()
+    with _lock_for_host(host):
+        last = _last_request_at.get(host, 0)
+        wait = _MIN_DELAY + random.uniform(0, _MAX_DELAY - _MIN_DELAY) - (time.monotonic() - last)
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            resp = sess.get(url, headers=headers, timeout=TIMEOUT, allow_redirects=True, stream=stream)
+        finally:
+            _last_request_at[host] = time.monotonic()
     return resp
 
 

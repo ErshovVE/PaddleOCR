@@ -106,12 +106,23 @@ def extract_links(html, base_url, cfg):
         yield url
 
 
-def crawl(source_key, max_pages=400, max_queue=2000):
-    """Yield PDF URLs found by a bounded BFS over the site's internal pages."""
+def crawl(source_key, max_pages=400, max_queue=2000, state=None, on_state=None):
+    """Yield PDF URLs found by a bounded BFS over the site's internal pages.
+
+    Optional `state` dict ({visited, queue, seen_pdfs}) resumes BFS without
+    re-fetching previously crawled pages; `on_state(state_dict)` persists it.
+    """
     cfg = SOURCES[source_key]
-    visited = set()
-    queue = deque(cfg["seeds"])
-    seen_pdfs = set()
+    if state:
+        visited = set(state.get("visited", []))
+        queue = deque(state.get("queue", []))
+        seen_pdfs = set(state.get("seen_pdfs", []))
+        if not queue and not visited:
+            queue = deque(cfg["seeds"])
+    else:
+        visited = set()
+        queue = deque(cfg["seeds"])
+        seen_pdfs = set()
     pages = 0
     while queue and pages < max_pages and len(visited) < max_queue:
         url = queue.popleft()
@@ -125,15 +136,30 @@ def crawl(source_key, max_pages=400, max_queue=2000):
             continue
         pages += 1
         if resp.status_code != 200:
+            if on_state is not None:
+                on_state({
+                    "visited": list(visited),
+                    "queue": list(queue),
+                    "seen_pdfs": list(seen_pdfs),
+                })
             continue
         html = resp.text
-        for pdf_url in extract_pdfs(html, resp.url, cfg):
-            if pdf_url not in seen_pdfs:
-                seen_pdfs.add(pdf_url)
-                yield pdf_url
         for link in extract_links(html, resp.url, cfg):
             if link not in visited and link not in queue:
                 queue.append(link)
+        new_pdfs = []
+        for pdf_url in extract_pdfs(html, resp.url, cfg):
+            if pdf_url not in seen_pdfs:
+                seen_pdfs.add(pdf_url)
+                new_pdfs.append(pdf_url)
+        if on_state is not None:
+            on_state({
+                "visited": list(visited),
+                "queue": list(queue),
+                "seen_pdfs": list(seen_pdfs),
+            })
+        for pdf_url in new_pdfs:
+            yield pdf_url
     print(f"[{source_key}] crawl done: pages={pages} visited={len(visited)} "
           f"pdfs={len(seen_pdfs)}", flush=True)
 
