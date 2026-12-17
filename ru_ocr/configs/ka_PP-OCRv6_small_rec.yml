@@ -13,7 +13,7 @@ Global:
   model_name: PP-OCRv6_small_rec
   debug: false
   use_gpu: true
-  epoch_num: 20
+  epoch_num: 5  # ~3.33M lines x 5 (~72k steps and ~9 h per epoch on 2x T4)
   log_smooth_window: 20
   print_batch_step: 100
   save_model_dir: ./output/ka_PP-OCRv6_small_rec
