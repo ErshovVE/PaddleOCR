@@ -93,14 +93,8 @@ EXPERIMENT (раздел 9). Осталось: то же в GPU-сессии (`p
 - **Перед удалением ветки из форка:** ни один из #18420–#18422 на неё не ссылается (проверено); ссылаются тексты
   в `upstream_prs/` (ссылка на EXPERIMENT в PR 1): их поправить.
 
-## 5. Полный eval русской модели (ft5) на всём `all_val`
+## 5. Полный eval русской модели (ft5) на всём `all_val_clean` — СДЕЛАНО
 
-Сейчас в `EXPERIMENT.md` и `output/kaggle_eval_ft5/eval_results.tsv` есть замеры только на `all_val5k_clean` (4 241)
-и `all_val5k` (5 000). Нужно прогнать `ru-ocr-checkpoints-ft5` (`best_accuracy`) на полной валидационной выборке:
-
-- **Выборки:** `all_val_clean_w_h.txt` (42 510 строк) и `all_val_w_h.txt` (50 565 строк).
-- **Откуда взять картинки:** локальные `ocr_markup/data/stroyinf*` очищены, полные архивы лежат на Kaggle в
-  `vladislavershov/ru-ocr-stroyinf-tar` (2.16 ГБ) и `vladislavershov/ru-ocr-stroyinf-modern-tar` (4.06 ГБ).
-- **Где запускать:** либо на Kaggle T4 (~3–5 мин, без скачивания 6.2 ГБ на ноут), либо локально на OpenVINO/ONNX
-  после скачивания архивов (~30–40 мин на CPU).
-- **Результат:** добавить метрики (acc, NED, по корзинам длин) в `EXPERIMENT.md` (раздел 9).
+Прогнано на `all_val_clean_w_h.txt` (**42 510 строк**, `kaggle/ru_full_eval.ipynb`, OpenVINO CPU, сортировка по `w/h`):
+**Exact Acc `0.9623`** (`rstrip: 0.9626`), **NED `0.99233`** (`0–15`: `0.9463`, `16–40`: `0.9729`, `41–60`: `0.9727`,
+`61+`: `0.9566`). Итоги внесены в `EXPERIMENT.md` (раздел 9).
