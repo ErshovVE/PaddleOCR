@@ -93,3 +93,15 @@ dictionaries, scripts, tools, notebooks, tests, docs) to its own repository with
 - **History:** keep it with `git filter-repo --subdirectory-filter ru_ocr`, or start clean. To decide.
 - **Before removing the branch from the fork:** none of #18420–#18422 links to it (checked); the `upstream_prs/`
   texts do (the EXPERIMENT link of PR 1): update them.
+
+## 5. Full Russian model (ft5) evaluation on the entire `all_val`
+
+Currently `EXPERIMENT.md` and `output/kaggle_eval_ft5/eval_results.tsv` cover only `all_val5k_clean` (4 241) and
+`all_val5k` (5 000). Run `ru-ocr-checkpoints-ft5` (`best_accuracy`) on the full validation sets:
+
+- **Datasets:** `all_val_clean_w_h.txt` (42 510 lines) and `all_val_w_h.txt` (50 565 lines).
+- **Crop archives:** local `ocr_markup/data/stroyinf*` crops were cleaned up; full archives are on Kaggle in
+  `vladislavershov/ru-ocr-stroyinf-tar` (2.16 GB) and `vladislavershov/ru-ocr-stroyinf-modern-tar` (4.06 GB).
+- **Where to run:** either on Kaggle T4 (~3–5 min without downloading 6.2 GB locally) or locally on OpenVINO/ONNX
+  after fetching the archives (~30–40 min on CPU).
+- **Output:** add full-val metrics (acc, NED, length buckets) to `EXPERIMENT.md` (section 9).
