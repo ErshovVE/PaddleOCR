@@ -1,4 +1,4 @@
-# ru_ocr — Russian + English text recognition on PaddleOCR 3.7
+# ru_ocr — Russian, Georgian & English document OCR on PaddleOCR 3.7
 
 <p align="center">
   <strong>Language:</strong>
@@ -6,16 +6,21 @@
   <a href="docs/ru/README.md">🇷🇺 Русский</a>
 </p>
 
-Configs, dictionaries, tools and Kaggle notebooks for training a text line recognizer for Russian and English
-**documents**, including long lines (60–95+ characters), on PP-OCRv6 small. It sits on top of the core changes of
-this branch (all of them config keys, off by default) and is not meant for an upstream PR.
+Configs, dictionaries, tools and Kaggle notebooks for training text line recognizers for **Russian + English (`ru`)**
+and **Georgian + English (`ka`)** **documents**, including long lines (60–125+ characters), on PP-OCRv6 small. It sits
+on top of the core changes of this branch (all of them config keys, off by default) and is not meant for an upstream PR.
 
-The experiment itself — task, data, label cleaning with a VLM, training runs and results — is described in
-[EXPERIMENT.md](EXPERIMENT.md). Planned work: [TODO.md](TODO.md).
+Experiment reports:
+- Russian OCR: [EXPERIMENT.md](EXPERIMENT.md)
+- Georgian OCR: [docs/ru/KA_EXPERIMENT.md](docs/ru/KA_EXPERIMENT.md)
+- Planned work: [TODO.md](TODO.md)
 
-| Model | Validation, cleaned labels | Validation, raw labels |
-|---|---|---|
-| PP-OCRv6 small, ft4 | **0.960** line accuracy | 0.784 |
+### Full-dataset validation results
+
+| Model | Languages | Full validation split | Exact Acc | Exact (`rstrip`) | NED (≈ 1 − CER) |
+|---|---|---|---:|---:|---:|
+| **RU PP-OCRv6 small (`ft5`)** | `ru + en` | `all_val_clean` (**42 510** lines) | **`96.23%`** | **`96.26%`** | **`0.9923`** |
+| **KA PP-OCRv6 small** | `ka + en` | `all_val` (**37 685** lines, raw labels) | **`94.79%`** | **`95.04%`** | **`0.9906`** |
 
 ## How the current model was trained
 
@@ -44,10 +49,48 @@ All on Kaggle, 2× T4, fp16, 12 h sessions chained through checkpoints (`kaggle/
 |---|---|---|---|---|---|
 | v6 small | official PP-OCRv6 small pretrained | synthetic 1 985 902 + stroyinf v2 580 800 | cosine 0.0005, 1 warmup epoch | 88 000 steps (~1.6 epochs) | stroyinf v2 val5k: 0.706 |
 | ft3 | weights of v6 small step 88 000 | + stroyinf modern 1 060 968 + degraded synthetic 497 805 = 4 125 475 | cosine 0.0005, no warmup, 3 epochs planned | 103 355 steps (~1.15 epochs), best at 100 000 | `all_val5k`: 0.774 |
-| **ft4** | weights of ft3 `best_accuracy` (step 100 000) | cleaned: 3 995 865 | cosine 0.0005, no warmup, 2 epochs | ~173 600 steps (2 epochs, ~18 h) | `all_val5k_clean`: **0.960**, `all_val5k`: 0.784 |
+| **ft4** | weights of ft3 `best_accuracy` (step 100 000) | cleaned: 3 995 865 | cosine 0.0005, no warmup, 2 epochs | ~173 600 steps (2 epochs, ~18 h) | `all_val5k_clean`: 0.960 |
+| **ft5** | weights of ft4 `best_accuracy` | cleaned: 3 995 865 | cosine 0.0001 → 0, no warmup, 2 epochs | ~173 700 steps (2 epochs, ~18 h) | **`all_val_clean` (42 510): `96.23%`** (`rstrip: 96.26%`, `NED 0.9923`) |
 
 Each stage starts from the previous weights only (`Global.pretrained_model`): the optimizer and the schedule start
 anew. `best_accuracy` is chosen on the validation every 10 000 steps.
+
+## Georgian OCR (`ka_PP-OCRv6_small_rec`)
+
+Full details in [docs/ru/KA_EXPERIMENT.md](docs/ru/KA_EXPERIMENT.md). Uses the same long-line core (`train_seq_len: -1`,
+`max_w: 2400`, `max_text_length: 250`) and `dict/ka_dict.txt` (133 characters + space: 33 Mkhedruli letters, Latin,
+digits, 38 punctuation & currency marks including `₾` and `€`; Mtavruli `U+1C90–U+1CB0` normalized to Mkhedruli).
+
+### Data sources & composition (`3 318 751` train / `37 685` val)
+
+1. **Real PDFs (1 798 documents, ~89 600 pages → `1 846 637` train / `37 685` val):** collected from 7 open Georgian
+   sources (`ka/bulk_download.py`, polite per-host crawl with cursor persistence):
+   - `matsne.gov.ge` (Legislative Herald of Georgia) — 658 PDFs
+   - `nplg.gov.ge` (National Parliamentary Library, OAI-PMH) — 361 PDFs
+   - `openscience.ge` (DSpace-CRIS, OAI-PMH) — 261 PDFs
+   - `tsu.ge` (Tbilisi State University, OAI-PMH) — 193 PDFs
+   - `gau.edu.ge` (Georgian American University) — 137 PDFs
+   - `iliauni.edu.ge` (Ilia State University) — 120 PDFs
+   - `gtu.ge` (Georgian Technical University) — 72 PDFs
+2. **Born-digital PDF cleanup:** unlike FineReader scans (`stroyinf`), Georgian Word/InDesign PDFs split lines into
+   individual words/glyphs — `ocr_markup/backend/pdf_extract.py` merges adjacent text objects into complete visual lines
+   (`merge_blocks`). All `lat_only` and mixed `AcadNusx/LitNusx` lines were removed to eliminate legacy Latin-encoded
+   Georgian poisoning. 20% of real PDF pages were degraded with **Augraphy**.
+3. **Synthetic data (`doc-generator`, `1 472 114` lines):** 3 balanced shards built from 157 171 clean Georgian words
+   across 16 fonts (including BPG, FiraGO, Noto Sans/Serif Georgian): `part1` (`496 505`, clean), `part2` (`485 074`,
+   clean), and `part3` (`490 535`, 100% Augraphy, with `₾ = 7 895` and `€ = 14 590`). Total train mix: **55.6% real /
+   44.4% synthetic** (~25.5% Augraphy).
+
+### Training & full-dataset validation (`37 685` lines)
+
+- **Training:** warm-started backbone + neck from `ru-ocr-checkpoints-ft5` (`best_accuracy`), fresh heads for
+  `ka_dict.txt`; **5 epochs** (~360k steps), `Cosine` LR `0.0005 → 0`, `warmup_epoch: 1`, 2× T4
+  (`kaggle/ka_train_2xT4.ipynb`).
+- **Full validation (`all_val_w_h.txt`, 37 685 lines, raw PDF text-layer labels without VLM cleaning):**
+  **Exact Acc `94.79%`** (`rstrip`: **`95.04%`**), **NED `0.99061`** (`0–15`: `97.25%`, `16–40`: `95.33%`,
+  `41–60`: `94.79%`, `61+`: `93.41%` across 15 999 long lines).
+- **Export:** Paddle inference (`12.08 MB`) + ONNX (`kaggle/ka_export_eval.ipynb`), verified 100% parity across
+  Paddle / ONNX Runtime / OpenVINO.
 
 ### Parameters (`configs/ru_PP-OCRv6_small_rec.yml` + the training notebook)
 
@@ -68,9 +111,11 @@ anew. `best_accuracy` is chosen on the validation every 10 000 steps.
 
 | Path | What |
 |---|---|
-| `configs/ru_PP-OCRv6_small_rec.yml` | main model: PP-OCRv6 small, CTC length during training = width / 8, batches up to 2 400 px, concatenation with a space, scan augmentations, validation like inference, metrics by length |
+| `configs/ru_PP-OCRv6_small_rec.yml` | RU+EN model: PP-OCRv6 small, CTC length during training = width / 8, batches up to 2 400 px, concatenation with a space, scan augmentations, validation like inference, metrics by length |
+| `configs/ka_PP-OCRv6_small_rec.yml` | KA+EN model (Georgian Mkhedruli + English): 5 epochs, `ka_dict.txt` (133 chars + space) |
 | `configs/ru_RepSVTR_rec_old.yml` | baseline: RepSVTR with weights ported from a PyTorch model (`se_gate: none`), same data and metrics |
-| `dict/ru_dict.txt` | dictionary: 164 characters (the space is added by the code) |
+| `dict/ru_dict.txt` | RU+EN dictionary: 164 characters (the space is added by the code) |
+| `dict/ka_dict.txt` | KA+EN dictionary: 133 characters (Mkhedruli, Latin, digits, punctuation, `₾`, `€`) |
 | `dict/ru_dict_old.txt` | dictionary of the old PyTorch model (162 characters), used by the converter |
 | `tools/add_wh.py` | `path\ttext` → `path\ttext\tw\th` (needed by `MultiScaleDataSet` with `ds_width: true`) + train/val split |
 | `tools/merge_labels.py` | merges the label files of several crop folders under one root, filters text-layer labels, val by whole folders |
@@ -84,7 +129,11 @@ anew. `best_accuracy` is chosen on the validation every 10 000 steps.
 | `scripts/setup_env.sh` | training environment on a Linux GPU machine: paddlepaddle-gpu, requirements, pretrained weights |
 | `scripts/run_train.py` | training without notebooks: native `tools/train.py` under `paddle.distributed.launch` with the run's settings, auto-resume |
 | `scripts/benchmark.py` | speed of an exported model: Paddle GPU / CPU, ONNX Runtime, OpenVINO; hardware header, batches with and without width sorting |
-| `kaggle/ru_train_2xT4.ipynb` | training on Kaggle 2× T4 in 12 h sessions with checkpoint upload and resume |
+| `kaggle/ru_train_2xT4.ipynb` | RU training on Kaggle 2× T4 in 12 h sessions with checkpoint upload and resume |
+| `kaggle/ka_train_2xT4.ipynb` | KA training on Kaggle 2× T4 with auto-resume via `ka-ocr-checkpoints` |
+| `kaggle/ru_full_eval.ipynb` | RU `ft5` export (Paddle + ONNX), parity check & full-val evaluation (auto GPU/CPU) |
+| `kaggle/ka_export_eval.ipynb` | KA export (Paddle + ONNX), parity check & full-val 37 685 evaluation (auto GPU/CPU) |
+| `kaggle/synth_gen_cpu.ipynb` | `doc-generator` synthetic shard generation on Kaggle CPU (0 GPU quota) + tarpack upload |
 | `kaggle/ru_export_eval_predict.ipynb` | export, ONNX, backend check, test of checkpoints, predictions on real lines |
 | `kaggle/ru_benchmark.ipynb` | export from a checkpoint and `scripts/benchmark.py` on Kaggle (input `ru-ocr-val5k-tar`) |
 | `kaggle/ru_vlm_check_stroyinf.ipynb` | VLM (PaddleOCR-VL via vLLM) reading of the disputed lines; generated by `kaggle/make_vlm_nb.py` |
